@@ -1,0 +1,111 @@
+
+
+Module Module1
+    Public LinkedList() As Integer = {5, 10, 15, 20, 25, 30, 35, 0, 0}
+    Public LinkedListPointers() As Integer = {1, 2, 3, 4, 5, 6, -1, 8, -1}
+    Public StartPointer = 0 ' index of the first element in the linked list.
+    Public NullPointer = -1 ' -1, indicates the end of the list.
+    Public HeapPointer = 7 ' index of the first free node (for inserting new items).
+    Public Item As Integer
+    Public TemporaryPointer As Integer
+    Public Result As Integer
+    Function FindItem(ByVal item As Integer) As Integer 'ALways mention what you will return
+        Dim CurrentPointer As Integer = StartPointer
+        Dim Found As Boolean = False
+
+        While CurrentPointer <> NullPointer AndAlso Not Found
+            If item = LinkedList(CurrentPointer) Then
+                Found = True
+                Return CurrentPointer
+            Else
+                CurrentPointer = LinkedListPointers(CurrentPointer)
+
+            End If
+        End While
+
+        Return -1
+
+    End Function
+
+    Sub Insert(ByVal ItemAdd As Integer)
+        If HeapPointer = NullPointer Then
+            Console.WriteLine("List full")
+        Else
+            TemporaryPointer = StartPointer
+            StartPointer = HeapPointer
+            HeapPointer = LinkedListPointers(HeapPointer)
+            LinkedList(StartPointer) = ItemAdd
+            LinkedListPointers(StartPointer) = TemporaryPointer
+
+
+            Console.WriteLine("Added item: " & ItemAdd & " at pointer: " & StartPointer)
+        End If
+
+
+    End Sub
+
+    Sub Remove(ByVal ItemToRemove As Integer)
+        Dim Index, OldIndex As Integer
+        If StartPointer = NullPointer Then
+            Console.WriteLine("Empty List. Nothing to remove")
+            Exit Sub
+        End If
+
+        Index = StartPointer
+        OldIndex = NullPointer
+
+        While Index <> NullPointer AndAlso LinkedList(Index) <> ItemToRemove
+            OldIndex = Index
+            Index = LinkedListPointers(Index)
+
+
+        End While
+
+        If Index = NullPointer Then
+            Console.WriteLine("Item not found")
+            Exit Sub
+        End If
+
+        If Index = StartPointer Then
+            StartPointer = LinkedListPointers(StartPointer)
+        Else
+            LinkedListPointers(OldIndex) = LinkedListPointers(Index)
+        End If
+
+        LinkedListPointers(Index) = HeapPointer
+        HeapPointer = Index
+
+        Console.WriteLine("Item " & ItemToRemove & "  deleted")
+
+
+    End Sub
+
+    Sub DisplayList()
+        Dim pointer As Integer = StartPointer
+        Console.Write("Start --> ")
+
+        While pointer <> NullPointer
+            Console.Write(LinkedList(pointer) & " --> ")
+            pointer = LinkedListPointers(pointer)
+        End While
+        Console.WriteLine("Null")
+    End Sub
+    Sub Main()
+
+        Console.WriteLine("Enter item you wish to search: ")
+        Item = Convert.ToInt32(Console.ReadLine())
+        Dim Result As Integer = FindItem(Item)
+        If Result <> -1 Then
+            Console.WriteLine("Item found at index: " & Result)
+        Else
+            Console.WriteLine("Item not found")
+        End If
+
+        Insert(99)
+        DisplayList()
+        Remove(35)
+
+        Console.ReadKey()
+    End Sub
+
+End Module
